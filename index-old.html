@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptVault</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #121212;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: #121212;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            background-color: #1E1E1E;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .settings-icon {
+            width: 24px;
+            height: 24px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .search-container {
+            padding: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-bar {
+            flex: 1;
+            background-color: #2A2A2A;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar::placeholder {
+            color: #666;
+        }
+
+        .icon-button {
+            width: 48px;
+            height: 48px;
+            background-color: #2A2A2A;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-title {
+            padding: 0 16px;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .categories-scroll {
+            padding: 0 16px;
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 60px;
+        }
+
+        .category-icon {
+            width: 50px;
+            height: 50px;
+            background-color: #2A2A2A;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .category-label {
+            font-size: 12px;
+            color: white;
+        }
+
+        .prompt-categories-scroll {
+            padding: 0 16px;
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        .prompt-chip {
+            background-color: #2A2A2A;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .image-grid {
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 80px;
+        }
+
+        .image-card {
+            background-color: #2A2A2A;
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 0.8;
+        }
+
+        .image-placeholder {
+            height: 70%;
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .card-content {
+            padding: 8px;
+            height: 30%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .card-subtitle {
+            font-size: 10px;
+            color: #666;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 400px;
+            background-color: #1E1E1E;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: white;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #2A2A2A 25%, #3A3A3A 50%, #2A2A2A 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Hover effects */
+        .image-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .category-item {
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .category-item:hover {
+            transform: scale(1.1);
+        }
+
+        .category-item.active {
+            transform: scale(1.1);
+        }
+
+        .category-item.active .category-icon {
+            background-color: #4CAF50;
+        }
+
+        .prompt-chip {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .prompt-chip:hover {
+            background-color: #4CAF50;
+            transform: scale(1.05);
+        }
+
+        .prompt-chip.active {
+            background-color: #4CAF50;
+        }
+
+        .icon-button {
+            transition: all 0.2s ease;
+        }
+
+        .icon-button:hover {
+            background-color: #4CAF50;
+            transform: scale(1.1);
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Loading skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #2A2A2A 25%, #3A3A3A 50%, #2A2A2A 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Modal animations */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-content {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Page transitions */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Filter dropdown */
+        .filter-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #2A2A2A;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 100;
+            display: none;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .filter-dropdown.show {
+            display: block;
+        }
+
+        .filter-option {
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .filter-option:hover {
+            background-color: #3A3A3A;
+        }
+
+        .filter-option.active {
+            background-color: #4CAF50;
+        }
+
+        /* Favorites heart animation */
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .heart-animation {
+            animation: heartBeat 0.8s ease-in-out;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 2000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        /* Hide scrollbar */
+        .categories-scroll::-webkit-scrollbar,
+        .prompt-categories-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 50px auto;
+            max-width: 400px;
+            background-color: #1E1E1E;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .modal-info {
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .modal-category {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .prompt-section {
+            background-color: #2A2A2A;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .prompt-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .prompt-text {
+            font-size: 14px;
+            color: white;
+            line-height: 1.5;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copy-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .copy-button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .copy-button:active {
+            transform: translateY(0);
+        }
+
+        .close-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">PromptVault</div>
+            <button class="settings-icon">⚙️</button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" class="search-bar" id="searchInput" placeholder="Search prompts..." oninput="searchImages()">
+            <div style="position: relative;">
+                <button class="icon-button" onclick="toggleFilter()">⚡</button>
+                <div id="filterDropdown" class="filter-dropdown">
+                    <div class="filter-option" onclick="filterByCategory('all')">All Categories</div>
+                    <div class="filter-option" onclick="filterByCategory('nature')">Nature</div>
+                    <div class="filter-option" onclick="filterByCategory('abstract')">Abstract</div>
+                    <div class="filter-option" onclick="filterByCategory('cyberpunk')">Cyberpunk</div>
+                    <div class="filter-option" onclick="filterByCategory('space')">Space</div>
+                    <div class="filter-option" onclick="filterByCategory('portrait')">Portrait</div>
+                    <div class="filter-option" onclick="filterByCategory('fantasy')">Fantasy</div>
+                </div>
+            </div>
+            <button class="icon-button" onclick="showAddPromptModal()">➕</button>
+        </div>
+
+        <!-- Categories -->
+        <div class="section-title">Categories</div>
+        <div class="categories-scroll">
+            <div class="category-item active" onclick="selectCategory('all', this)">
+                <div class="category-icon">🆕</div>
+                <div class="category-label">New</div>
+            </div>
+            <div class="category-item" onclick="selectCategory('midjourney', this)">
+                <div class="category-icon">🖼️</div>
+                <div class="category-label">Midjourney</div>
+            </div>
+            <div class="category-item" onclick="selectCategory('dalle', this)">
+                <div class="category-icon">🎨</div>
+                <div class="category-label">DALL-E 3</div>
+            </div>
+            <div class="category-item" onclick="selectCategory('stable', this)">
+                <div class="category-icon">✨</div>
+                <div class="category-label">Stable XL</div>
+            </div>
+        </div>
+
+        <!-- Prompt Categories -->
+        <div class="section-title">Prompt Categories</div>
+        <div class="prompt-categories-scroll">
+            <div class="prompt-chip active" onclick="selectPromptCategory('trending', this)">Trending</div>
+            <div class="prompt-chip" onclick="selectPromptCategory('photorealistic', this)">Photorealistic</div>
+            <div class="prompt-chip" onclick="selectPromptCategory('3d', this)">3D Render</div>
+            <div class="prompt-chip" onclick="selectPromptCategory('cyberpunk', this)">Cyberpunk</div>
+        </div>
+
+        <!-- Image Grid -->
+        <div class="image-grid">
+            <div class="image-card" onclick="showImageDetail(1)">
+                <div class="image-placeholder" style="background: linear-gradient(135deg, #4CAF50, #2196F3);">
+                    <img src="https://picsum.photos/seed/nature1/200/150" alt="AI Generated Nature" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Tropical Paradise</div>
+                    <div class="card-subtitle">Nature • Midjourney</div>
+                </div>
+            </div>
+            <div class="image-card" onclick="showImageDetail(2)">
+                <div class="image-placeholder" style="background: linear-gradient(135deg, #FF6B6B, #4ECDC4);">
+                    <img src="https://picsum.photos/seed/abstract1/200/150" alt="AI Generated Abstract" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Abstract Dreams</div>
+                    <div class="card-subtitle">Abstract • DALL-E 3</div>
+                </div>
+            </div>
+            <div class="image-card" onclick="showImageDetail(3)">
+                <div class="image-placeholder" style="background: linear-gradient(135deg, #A8E6CF, #FFD3B6);">
+                    <img src="https://picsum.photos/seed/cyberpunk1/200/150" alt="AI Generated Cyberpunk" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Neon City</div>
+                    <div class="card-subtitle">Cyberpunk • Stable XL</div>
+                </div>
+            </div>
+            <div class="image-card" onclick="showImageDetail(4)">
+                <div class="image-placeholder" style="background: linear-gradient(135deg, #667EEA, #764BA2);">
+                    <img src="https://picsum.photos/seed/space1/200/150" alt="AI Generated Space" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Cosmic Journey</div>
+                    <div class="card-subtitle">Space • Midjourney</div>
+                </div>
+            </div>
+            <div class="image-card" onclick="showImageDetail(5)">
+                <div class="image-placeholder" style="background: linear-gradient(135deg, #F093FB, #F5576C);">
+                    <img src="https://picsum.photos/seed/portrait1/200/150" alt="AI Generated Portrait" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Digital Portrait</div>
+                    <div class="card-subtitle">Portrait • DALL-E 3</div>
+                </div>
+            </div>
+            <div class="image-card" onclick="showImageDetail(6)">
+                <div class="image-placeholder" style="background: linear-gradient(135deg, #FA709A, #FEE140);">
+                    <img src="https://picsum.photos/seed/fantasy1/200/150" alt="AI Generated Fantasy" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                </div>
+                <div class="card-content">
+                    <div class="card-title">Fantasy World</div>
+                    <div class="card-subtitle">Fantasy • Stable XL</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="navigateToPage('home', this)">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('explore', this)">
+                <div class="nav-icon">🔍</div>
+                <div class="nav-label">Explore</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('favorites', this)">
+                <div class="nav-icon">❤️</div>
+                <div class="nav-label">Favorites</div>
+            </div>
+            <div class="nav-item" onclick="navigateToPage('profile', this)">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profile</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="closeSettingsModal()">&times;</button>
+            <div class="modal-info">
+                <h2 class="modal-title">Settings</h2>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">Appearance</div>
+                    <label style="color: white; display: flex; align-items: center; margin-bottom: 12px;">
+                        <input type="checkbox" id="darkMode" checked style="margin-right: 8px;">
+                        Dark Mode
+                    </label>
+                    <label style="color: white; display: flex; align-items: center; margin-bottom: 12px;">
+                        <input type="checkbox" id="animations" checked style="margin-right: 8px;">
+                        Enable Animations
+                    </label>
+                </div>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">Notifications</div>
+                    <label style="color: white; display: flex; align-items: center; margin-bottom: 12px;">
+                        <input type="checkbox" id="notifications" checked style="margin-right: 8px;">
+                        Push Notifications
+                    </label>
+                </div>
+                
+                <button class="copy-button" onclick="saveSettings()">💾 Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Prompt Modal -->
+    <div id="addPromptModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="closeAddPromptModal()">&times;</button>
+            <div class="modal-info">
+                <h2 class="modal-title">Add New Prompt</h2>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">Title</div>
+                    <input type="text" id="newTitle" placeholder="Enter title..." style="width: 100%; padding: 8px; background: #3A3A3A; border: none; border-radius: 8px; color: white; margin-bottom: 12px;">
+                </div>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">Category</div>
+                    <select id="newCategory" style="width: 100%; padding: 8px; background: #3A3A3A; border: none; border-radius: 8px; color: white; margin-bottom: 12px;">
+                        <option value="nature">Nature</option>
+                        <option value="abstract">Abstract</option>
+                        <option value="cyberpunk">Cyberpunk</option>
+                        <option value="space">Space</option>
+                        <option value="portrait">Portrait</option>
+                        <option value="fantasy">Fantasy</option>
+                    </select>
+                </div>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">AI Model</div>
+                    <select id="newModel" style="width: 100%; padding: 8px; background: #3A3A3A; border: none; border-radius: 8px; color: white; margin-bottom: 12px;">
+                        <option value="Midjourney">Midjourney</option>
+                        <option value="DALL-E 3">DALL-E 3</option>
+                        <option value="Stable XL">Stable XL</option>
+                    </select>
+                </div>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">Prompt</div>
+                    <textarea id="newPrompt" placeholder="Enter AI prompt..." style="width: 100%; padding: 8px; background: #3A3A3A; border: none; border-radius: 8px; color: white; min-height: 100px; resize: vertical;"></textarea>
+                </div>
+                
+                <button class="copy-button" onclick="addNewPrompt()">➕ Add Prompt</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Detail Modal -->
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <button class="close-button" onclick="closeModal()">&times;</button>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <div class="modal-info">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <p id="modalCategory" class="modal-category"></p>
+                
+                <div class="prompt-section">
+                    <div class="prompt-label">AI Prompt</div>
+                    <div id="promptText" class="prompt-text"></div>
+                </div>
+                
+                <button class="copy-button" onclick="copyPrompt()">📋 Copy Prompt</button>
+                <button class="copy-button" style="background-color: #2196F3;" onclick="downloadImage()">💾 Download Image</button>
+                <button class="copy-button" style="background-color: #FF6B6B;" onclick="toggleFavorite()" id="favoriteBtn">❤️ Add to Favorites</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentFilter = 'all';
+        let currentCategory = 'all';
+        let currentPromptCategory = 'trending';
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        let allImageData = { ...imageData }; // Store original data
+
+        // Sample data for AI images and their prompts
+        const imageData = {
+            1: {
+                title: "Tropical Paradise",
+                category: "Nature • Midjourney",
+                image: "https://picsum.photos/seed/nature1/400/300",
+                prompt: "A breathtaking tropical paradise with crystal clear turquoise water, pristine white sand beach, lush palm trees swaying in the gentle breeze, vibrant exotic flowers, dramatic sunset with golden and orange hues, photorealistic, ultra detailed, 8k resolution",
+                tags: ['nature', 'tropical', 'beach'],
+                model: 'midjourney',
+                promptCategory: 'photorealistic'
+            },
+            2: {
+                title: "Abstract Dreams",
+                category: "Abstract • DALL-E 3",
+                image: "https://picsum.photos/seed/abstract1/400/300",
+                prompt: "Mesmerizing abstract composition with flowing liquid shapes, vibrant gradient colors transitioning from deep purple to electric blue to hot pink, ethereal light particles, dreamlike atmosphere, digital art, high resolution, intricate details",
+                tags: ['abstract', 'colorful', 'liquid'],
+                model: 'dalle',
+                promptCategory: 'trending'
+            },
+            3: {
+                title: "Neon City",
+                category: "Cyberpunk • Stable XL",
+                image: "https://picsum.photos/seed/cyberpunk1/400/300",
+                prompt: "Futuristic cyberpunk cityscape at night, towering skyscrapers with neon signs in Japanese and English, flying vehicles with light trails, rain-slicked streets reflecting colorful neon lights, dystopian atmosphere, cinematic lighting, ultra detailed",
+                tags: ['cyberpunk', 'city', 'neon'],
+                model: 'stable',
+                promptCategory: 'cyberpunk'
+            },
+            4: {
+                title: "Cosmic Journey",
+                category: "Space • Midjourney",
+                image: "https://picsum.photos/seed/space1/400/300",
+                prompt: "Epic cosmic scene showing a massive spiral galaxy with swirling nebulae, brilliant stars of various sizes and colors, distant planets with rings, cosmic dust clouds, deep space background, astronomical accuracy, breathtaking beauty, 4k space art",
+                tags: ['space', 'galaxy', 'cosmic'],
+                model: 'midjourney',
+                promptCategory: '3d'
+            },
+            5: {
+                title: "Digital Portrait",
+                category: "Portrait • DALL-E 3",
+                image: "https://picsum.photos/seed/portrait1/400/300",
+                prompt: "Stunning digital portrait of a futuristic character with cybernetic enhancements, glowing neon tattoos, holographic accessories, dramatic side lighting, hyperrealistic details, professional photography style, shallow depth of field",
+                tags: ['portrait', 'digital', 'character'],
+                model: 'dalle',
+                promptCategory: 'trending'
+            },
+            6: {
+                title: "Fantasy World",
+                category: "Fantasy • Stable XL",
+                image: "https://picsum.photos/seed/fantasy1/400/300",
+                prompt: "Enchanted fantasy landscape with floating islands, cascading waterfalls flowing into the clouds, magical glowing flora and fauna, ancient ruins covered in mystical vines, dragon flying in the distance, golden hour lighting, fantasy art style",
+                tags: ['fantasy', 'magical', 'landscape'],
+                model: 'stable',
+                promptCategory: '3d'
+            }
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            renderImageGrid();
+            updateFavoriteButtons();
+        });
+
+        // Search functionality
+        function searchImages() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredData = {};
+            
+            Object.keys(allImageData).forEach(id => {
+                const item = allImageData[id];
+                if (item.title.toLowerCase().includes(searchTerm) ||
+                    item.prompt.toLowerCase().includes(searchTerm) ||
+                    item.tags.some(tag => tag.includes(searchTerm))) {
+                    filteredData[id] = item;
+                }
+            });
+            
+            renderImageGrid(filteredData);
+        }
+
+        // Filter functionality
+        function toggleFilter() {
+            const dropdown = document.getElementById('filterDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        function filterByCategory(category) {
+            currentFilter = category;
+            const dropdown = document.getElementById('filterDropdown');
+            dropdown.classList.remove('show');
+            
+            // Update active state
+            document.querySelectorAll('.filter-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            applyFilters();
+        }
+
+        function selectCategory(category, element) {
+            currentCategory = category;
+            
+            // Update active state
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            applyFilters();
+        }
+
+        function selectPromptCategory(category, element) {
+            currentPromptCategory = category;
+            
+            // Update active state
+            document.querySelectorAll('.prompt-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let filteredData = { ...allImageData };
+            
+            // Apply category filter
+            if (currentFilter !== 'all') {
+                filteredData = Object.fromEntries(
+                    Object.entries(filteredData).filter(([id, item]) => 
+                        item.tags.includes(currentFilter)
+                    )
+                );
+            }
+            
+            // Apply model filter
+            if (currentCategory !== 'all') {
+                filteredData = Object.fromEntries(
+                    Object.entries(filteredData).filter(([id, item]) => 
+                        item.model === currentCategory
+                    )
+                );
+            }
+            
+            // Apply prompt category filter
+            if (currentPromptCategory !== 'trending') {
+                filteredData = Object.fromEntries(
+                    Object.entries(filteredData).filter(([id, item]) => 
+                        item.promptCategory === currentPromptCategory
+                    )
+                );
+            }
+            
+            renderImageGrid(filteredData);
+        }
+
+        // Render image grid
+        function renderImageGrid(data = allImageData) {
+            const grid = document.querySelector('.image-grid');
+            grid.innerHTML = '';
+            
+            Object.keys(data).forEach(id => {
+                const item = data[id];
+                const isFavorite = favorites.includes(id);
+                const card = document.createElement('div');
+                card.className = 'image-card fade-in';
+                card.onclick = () => showImageDetail(id);
+                
+                card.innerHTML = `
+                    <div class="image-placeholder" style="background: linear-gradient(135deg, #4CAF50, #2196F3);">
+                        <img src="${item.image}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px 12px 0 0;">
+                        ${isFavorite ? '<div style="position: absolute; top: 8px; right: 8px; background: rgba(255,0,0,0.8); color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px;">❤️</div>' : ''}
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">${item.title}</div>
+                        <div class="card-subtitle">${item.category}</div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Navigation
+        function navigateToPage(page, element) {
+            // Update active state
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            // Handle page navigation
+            switch(page) {
+                case 'home':
+                    renderImageGrid();
+                    break;
+                case 'explore':
+                    showExplorePage();
+                    break;
+                case 'favorites':
+                    showFavoritesPage();
+                    break;
+                case 'profile':
+                    showProfilePage();
+                    break;
+            }
+        }
+
+        function showExplorePage() {
+            const grid = document.querySelector('.image-grid');
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">Explore page coming soon...</div>';
+        }
+
+        function showFavoritesPage() {
+            const favoriteData = Object.fromEntries(
+                Object.entries(allImageData).filter(([id]) => favorites.includes(id))
+            );
+            
+            if (Object.keys(favoriteData).length === 0) {
+                const grid = document.querySelector('.image-grid');
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #666;">No favorites yet. Start adding some!</div>';
+            } else {
+                renderImageGrid(favoriteData);
+            }
+        }
+
+        function showProfilePage() {
+            const grid = document.querySelector('.image-grid');
+            grid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #4CAF50, #2196F3); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px;">👤</div>
+                    <h2 style="color: white; margin-bottom: 10px;">PromptVault User</h2>
+                    <p style="color: #666; margin-bottom: 20px;">AI Art Enthusiast</p>
+                    <div style="background: #2A2A2A; padding: 20px; border-radius: 12px; text-align: left;">
+                        <div style="color: white; margin-bottom: 10px;"><strong>Stats:</strong></div>
+                        <div style="color: #666; margin-bottom: 5px;">📊 Total Prompts: ${Object.keys(allImageData).length}</div>
+                        <div style="color: #666; margin-bottom: 5px;">❤️ Favorites: ${favorites.length}</div>
+                        <div style="color: #666;">🎨 Categories: 6</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Modal functions
+        function showImageDetail(imageId) {
+            const data = allImageData[imageId];
+            const isFavorite = favorites.includes(imageId);
+            
+            document.getElementById('modalImage').src = data.image;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalCategory').textContent = data.category;
+            document.getElementById('promptText').textContent = data.prompt;
+            
+            const favoriteBtn = document.getElementById('favoriteBtn');
+            favoriteBtn.textContent = isFavorite ? '❤️ Remove from Favorites' : '❤️ Add to Favorites';
+            favoriteBtn.onclick = () => toggleFavorite(imageId);
+            
+            document.getElementById('imageModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        function toggleFavorite(imageId) {
+            const index = favorites.indexOf(imageId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast('Removed from favorites');
+            } else {
+                favorites.push(imageId);
+                showToast('Added to favorites');
+                
+                // Add heart animation
+                const btn = document.getElementById('favoriteBtn');
+                btn.classList.add('heart-animation');
+                setTimeout(() => btn.classList.remove('heart-animation'), 800);
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoriteButtons();
+            
+            // Update modal button
+            const isFavorite = favorites.includes(imageId);
+            document.getElementById('favoriteBtn').textContent = isFavorite ? '❤️ Remove from Favorites' : '❤️ Add to Favorites';
+        }
+
+        function updateFavoriteButtons() {
+            renderImageGrid();
+        }
+
+        function copyPrompt() {
+            const promptText = document.getElementById('promptText').textContent;
+            navigator.clipboard.writeText(promptText).then(() => {
+                showToast('Prompt copied to clipboard!');
+            });
+        }
+
+        function downloadImage() {
+            const imageUrl = document.getElementById('modalImage').src;
+            const link = document.createElement('a');
+            link.href = imageUrl;
+            link.download = 'ai-image.jpg';
+            link.click();
+            showToast('Image downloaded!');
+        }
+
+        // Settings functions
+        document.querySelector('.settings-icon').onclick = function() {
+            document.getElementById('settingsModal').style.display = 'block';
+        };
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').style.display = 'none';
+        }
+
+        function saveSettings() {
+            const darkMode = document.getElementById('darkMode').checked;
+            const animations = document.getElementById('animations').checked;
+            const notifications = document.getElementById('notifications').checked;
+            
+            // Save settings to localStorage
+            localStorage.setItem('settings', JSON.stringify({
+                darkMode,
+                animations,
+                notifications
+            }));
+            
+            showToast('Settings saved!');
+            closeSettingsModal();
+        }
+
+        // Add prompt functions
+        function showAddPromptModal() {
+            document.getElementById('addPromptModal').style.display = 'block';
+        }
+
+        function closeAddPromptModal() {
+            document.getElementById('addPromptModal').style.display = 'none';
+            // Clear form
+            document.getElementById('newTitle').value = '';
+            document.getElementById('newPrompt').value = '';
+        }
+
+        function addNewPrompt() {
+            const title = document.getElementById('newTitle').value;
+            const category = document.getElementById('newCategory').value;
+            const model = document.getElementById('newModel').value;
+            const prompt = document.getElementById('newPrompt').value;
+            
+            if (!title || !prompt) {
+                showToast('Please fill in all required fields');
+                return;
+            }
+            
+            // Add new image data
+            const newId = Object.keys(allImageData).length + 1;
+            allImageData[newId] = {
+                title,
+                category: `${category.charAt(0).toUpperCase() + category.slice(1)} • ${model}`,
+                image: `https://picsum.photos/seed/${category}${newId}/400/300`,
+                prompt,
+                tags: [category],
+                model: model.toLowerCase().replace(' ', ''),
+                promptCategory: 'trending'
+            };
+            
+            renderImageGrid();
+            closeAddPromptModal();
+            showToast('New prompt added successfully!');
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+            
+            // Close filter dropdown when clicking outside
+            const dropdown = document.getElementById('filterDropdown');
+            if (!event.target.closest('.icon-button') && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('show');
+            }
+        }
+
+        // Load settings on startup
+        window.addEventListener('load', function() {
+            const settings = JSON.parse(localStorage.getItem('settings'));
+            if (settings) {
+                document.getElementById('darkMode').checked = settings.darkMode;
+                document.getElementById('animations').checked = settings.animations;
+                document.getElementById('notifications').checked = settings.notifications;
+            }
+        });
+    </script>
+</body>
+</html>
